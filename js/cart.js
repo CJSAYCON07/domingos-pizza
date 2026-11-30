@@ -81,13 +81,13 @@ function renderGcashQrPaymentUI() {
     </label>
 
     <div id="gcash-qr-panel-details" style="display: none;">
-      <p style="margin: 0 0 8px; font-size: 0.9rem;">
-        Scan this GCash QR code, then enter your GCash reference number:
+      <p style="margin: 0 0 6px; font-size: 0.85rem;">
+        Scan the GCash QR code, then enter your reference number:
       </p>
       <img
         src="images/gcash-qr.jpg"
         alt="GCash QR Code"
-        style="max-width: 220px; width: 100%; height: auto; display: block; margin-bottom: 10px; border-radius: 6px;"
+        style="max-width: 150px; width: 100%; height: auto; display: block; margin: 0 auto 8px; border-radius: 6px;"
       />
       <label for="gcash-ref-input" style="display: block; font-size: 0.85rem; margin-bottom: 4px;">
         GCash Reference Number *
