@@ -114,6 +114,9 @@ function renderGcashQrPaymentUI() {
     radio.addEventListener("change", () => {
       const useQr = radio.value === "gcash_qr" && radio.checked;
       detailsEl.style.display = useQr ? "block" : "none";
+      if (useQr) {
+        detailsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
       if (payBtn) {
         payBtn.textContent = useQr ? "Submit GCash QR Order" : "Pay Securely via Xendit";
       }
