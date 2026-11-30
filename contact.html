@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact & Location | Domingo's Pizza</title>
+  <meta name="description" content="Visit Domingo's Pizza, check our delivery hours, or send us a message directly." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-flex">
+      <a href="index.html" class="logo">🍕 Domingo's <span>Pizza</span></a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="products.html">Menu (5 Flavors)</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="contact.html" class="active">Contact</a></li>
+        </ul>
+      </nav>
+      <a href="products.html" class="btn btn-primary">Order Now (<span id="nav-cart-count">0</span>)</a>
+    </div>
+  </header>
+
+  <main class="container section">
+    <h1 class="section-title">Contact & Store Location</h1>
+    <div class="contact-grid">
+      <div class="card">
+        <h2>Send Us a Message</h2>
+        <form id="contact-form" class="form-grid">
+          <input type="text" id="contact-name" placeholder="Your Name" required />
+          <input type="email" id="contact-email" placeholder="Your Email" required />
+          <textarea id="contact-msg" rows="4" placeholder="Catering, feedback, or order inquiry..." required></textarea>
+          <button type="submit" class="btn btn-primary">Send Message</button>
+        </form>
+        <div id="contact-status" class="status-msg"></div>
+
+        <div class="social-bar">
+          <h3>Follow Domingo's Pizza</h3>
+          <a href="https://facebook.com" target="_blank" class="btn btn-outline">Facebook</a>
+          <a href="https://instagram.com" target="_blank" class="btn btn-outline">Instagram</a>
+        </div>
+      </div>
+
+      <div class="map-card">
+        <iframe
+          title="Domingo's Pizza Location"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d63297.2839475452!2d125.7745!3d7.4478!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x32f953a36d6d2b3b%3A0x8f8e8c8c8c8c8c8c!2sTagum%2C%20Davao%20del%20Norte!5e0!3m2!1sen!2sph!4v1700000000000"
+          width="100%"
+          height="420"
+          style="border:0; border-radius: 12px;"
+          allowfullscreen=""
+          loading="lazy">
+        </iframe>
+      </div>
+    </div>
+  </main>
+
+  <div id="ai-chatbot"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/contact.js"></script>
+  <script src="js/chatbot.js"></script>
+</body>
+</html>
