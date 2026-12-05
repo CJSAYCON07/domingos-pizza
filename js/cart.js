@@ -246,6 +246,7 @@ function renderGcashQrPaymentUI() {
         src="images/gcash-qr.jpg"
         alt="GCash QR Code"
         class="gcash-qr-img"
+        style="width: 150px; max-width: 150px; height: 150px; max-height: 150px; object-fit: contain; display: block; margin: 8px auto 12px; padding: 6px; background: #ffffff; border: 2px solid #e7e5e4; border-radius: 12px;"
       />
       <label for="gcash-ref-input" class="gcash-ref-label">
         GCash Reference Number *
