@@ -1,14 +1,49 @@
 async function loadProducts() {
   let products = [
-    { id: "PIZZA-01", name: "Pepperoni Feast", description: "Loaded with crispy pepperoni slices, rich tomato sauce, and 100% mozzarella.", price: 349, image: "images/pepperoni.jpeg", badge: "Best Seller" },
-    { id: "PIZZA-02", name: "Hawaiian Tropical", description: "Sweet golden pineapple chunks, smoked honey ham, and melted mozzarella.", price: 329, image: "images/hawaiian.jpeg", badge: "Family Favorite" },
-    { id: "PIZZA-03", name: "Four Cheese Melt", description: "Mozzarella, Aged Cheddar, Parmesan, and Creamy Gouda with garlic herb butter.", price: 379, image: "images/cheese.jpeg", badge: "Chef's Pick" },
-    { id: "PIZZA-04", name: "Meat Lovers Supreme", description: "Italian sausage, smoky bacon, ground beef, pepperoni, and ham over marinara.", price: 429, image: "images/allmeat.jpeg", badge: "Heavyweight" },
-    { id: "PIZZA-05", name: "Margherita Classic", description: "Fresh sweet basil leaves, vine-ripened tomatoes, olive oil, and fresh mozzarella.", price: 299, image: "images/veggie.jpeg", badge: "Vegetarian" }
+    {
+      id: "PIZZA-01",
+      name: "Pepperoni Feast",
+      description: "Loaded with crispy pepperoni slices, rich tomato sauce, and 100% mozzarella.",
+      price: 349,
+      image: "images/pepperoni.jpeg",
+      badge: "Best Seller"
+    },
+    {
+      id: "PIZZA-02",
+      name: "Hawaiian Tropical",
+      description: "Sweet golden pineapple chunks, smoked honey ham, and melted mozzarella.",
+      price: 329,
+      image: "images/hawaiian.jpeg",
+      badge: "Family Favorite"
+    },
+    {
+      id: "PIZZA-03",
+      name: "Four Cheese Melt",
+      description: "Mozzarella, Aged Cheddar, Parmesan, and Creamy Gouda with garlic herb butter.",
+      price: 379,
+      image: "images/cheese.jpeg",
+      badge: "Chef's Pick"
+    },
+    {
+      id: "PIZZA-04",
+      name: "Meat Lovers Supreme",
+      description: "Italian sausage, smoky bacon, ground beef, pepperoni, and ham over marinara.",
+      price: 429,
+      image: "images/allmeat.jpeg",
+      badge: "Heavyweight"
+    },
+    {
+      id: "PIZZA-05",
+      name: "Margherita Classic",
+      description: "Fresh sweet basil leaves, vine-ripened tomatoes, olive oil, and fresh mozzarella.",
+      price: 299,
+      image: "images/veggie.jpeg",
+      badge: "Vegetarian"
+    }
   ];
 
   try {
-    if (CONFIG.APPS_SCRIPT_URL && CONFIG.APPS_SCRIPT_URL.startsWith("https")) {
+    if (typeof CONFIG !== "undefined" && CONFIG.APPS_SCRIPT_URL && CONFIG.APPS_SCRIPT_URL.startsWith("https")) {
       const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getProducts`);
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) products = data;
@@ -19,6 +54,7 @@ async function loadProducts() {
 
   const containers = [
     document.getElementById("featured-menu"),
+    document.getElementById("home-featured-products"),
     document.getElementById("store-products")
   ].filter(Boolean);
 
@@ -37,10 +73,27 @@ async function loadProducts() {
           </div>
           <div>
             <div class="product-price">₱${pizza.price}</div>
-            <button class="btn btn-primary btn-full" onclick='addToCart(${JSON.stringify(pizza)})'>Add to Cart</button>
           </div>
         </div>
       `;
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn btn-primary btn-full";
+      addBtn.textContent = "Add to Cart";
+      addBtn.addEventListener("click", () => {
+        if (typeof addToCart === "function") {
+          addToCart(pizza);
+        }
+      });
+
+      const actionWrap = card.querySelector(".product-body > div:last-child");
+      if (actionWrap) {
+        actionWrap.appendChild(addBtn);
+      } else {
+        card.appendChild(addBtn);
+      }
+
       container.appendChild(card);
     });
   });
@@ -50,34 +103,40 @@ async function loadReviewsAndTracking() {
   const reviewsContainer = document.getElementById("reviews-list");
   const trackBtn = document.getElementById("track-btn");
 
-  if (reviewsContainer && CONFIG.APPS_SCRIPT_URL && CONFIG.APPS_SCRIPT_URL.startsWith("https")) {
+  if (reviewsContainer && typeof CONFIG !== "undefined" && CONFIG.APPS_SCRIPT_URL && CONFIG.APPS_SCRIPT_URL.startsWith("https")) {
     try {
       const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getStoreData`);
       const data = await res.json();
-      reviewsContainer.innerHTML = (data.reviews || []).map(r => `
-        <div class="review-card">
-          <strong>${r.name}</strong> <span>${"⭐".repeat(r.rating)}</span>
-          <p style="margin-top:8px;">"${r.comment}"</p>
-          <small style="color:#78716c;">${r.date}</small>
-        </div>
-      `).join("");
+      if (Array.isArray(data.reviews) && data.reviews.length > 0) {
+        reviewsContainer.innerHTML = data.reviews.map(r => `
+          <div class="card review-card">
+            <strong>${r.name}</strong> <span>${"⭐".repeat(Number(r.rating) || 5)}</span>
+            <p style="margin-top:8px;">"${r.comment}"</p>
+            <small style="color:#78716c;">${r.date || ""}</small>
+          </div>
+        `).join("");
+      }
     } catch (e) {
       console.error(e);
     }
   }
 
   const revForm = document.getElementById("review-form");
-  if (revForm) {
+  if (revForm && typeof CONFIG !== "undefined" && CONFIG.APPS_SCRIPT_URL) {
     revForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const nameEl = document.getElementById("rev-name") || document.getElementById("reviewer-name");
+      const ratingEl = document.getElementById("rev-rating") || document.getElementById("review-rating");
+      const commentEl = document.getElementById("rev-comment") || document.getElementById("review-comment");
+
       await fetch(CONFIG.APPS_SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({
           action: "addReview",
-          name: document.getElementById("rev-name").value,
-          rating: document.getElementById("rev-rating").value,
-          comment: document.getElementById("rev-comment").value
+          name: nameEl ? nameEl.value : "",
+          rating: ratingEl ? ratingEl.value : "5",
+          comment: commentEl ? commentEl.value : ""
         })
       });
       alert("Thank you! Your review has been posted.");
@@ -86,7 +145,7 @@ async function loadReviewsAndTracking() {
     });
   }
 
-  if (trackBtn) {
+  if (trackBtn && typeof CONFIG !== "undefined" && CONFIG.APPS_SCRIPT_URL) {
     trackBtn.addEventListener("click", async () => {
       const id = document.getElementById("track-order-id").value.trim();
       const out = document.getElementById("track-result");
