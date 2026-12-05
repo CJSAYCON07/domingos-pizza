@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contact & Location | Domingo's Pizza</title>
-  <meta name="description" content="Visit Domingo's Pizza, check our delivery hours, or send us a message directly." />
+  <title>Contact | Domingo's Pizza</title>
+  <meta name="description" content="Get in touch with Domingo's Pizza for orders, support, or inquiries." />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -14,54 +14,44 @@
       <nav>
         <ul class="nav-links">
           <li><a href="index.html">Home</a></li>
-          <li><a href="products.html">Menu (5 Flavors)</a></li>
+          <li><a href="products.html">Menu</a></li>
           <li><a href="about.html">About Us</a></li>
           <li><a href="contact.html" class="active">Contact</a></li>
         </ul>
       </nav>
-      <a href="products.html" class="btn btn-primary">Order Now (<span id="nav-cart-count">0</span>)</a>
+      <a href="products.html" class="btn btn-primary">Order Now</a>
     </div>
   </header>
 
   <main class="container section">
-    <h1 class="section-title">Contact & Store Location</h1>
-    <div class="contact-grid">
+    <h1 class="section-title">Contact Domingo's Pizza</h1>
+    <div class="product-grid">
       <div class="card">
-        <h2>Send Us a Message</h2>
-        <form id="contact-form" class="form-grid">
-          <input type="text" id="contact-name" placeholder="Your Name" required />
-          <input type="email" id="contact-email" placeholder="Your Email" required />
-          <textarea id="contact-msg" rows="4" placeholder="Catering, feedback, or order inquiry..." required></textarea>
-          <button type="submit" class="btn btn-primary">Send Message</button>
-        </form>
-        <div id="contact-status" class="status-msg"></div>
-
-        <div class="social-bar">
-          <h3>Follow Domingo's Pizza</h3>
-          <a href="https://facebook.com" target="_blank" class="btn btn-outline">Facebook</a>
-          <a href="https://instagram.com" target="_blank" class="btn btn-outline">Instagram</a>
+        <div>
+          <h2 style="margin-bottom: 12px;">Get in Touch</h2>
+          <p style="color: var(--text-muted); margin-bottom: 18px;">
+            Have a question about an order, delivery area, or group order? Send us a message below or use the floating Pizza AI Assistant for quick menu info.
+          </p>
+          <p style="margin-bottom: 8px;"><strong>Service:</strong> Online Ordering &amp; Delivery</p>
+          <p style="margin-bottom: 8px;"><strong>Payments:</strong> Xendit Secure Checkout (GCash, Maya, Cards, Online Banking)</p>
         </div>
       </div>
 
-      <div class="map-card">
-        <iframe
-          title="Domingo's Pizza Location"
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d63297.2839475452!2d125.7745!3d7.4478!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x32f953a36d6d2b3b%3A0x8f8e8c8c8c8c8c8c!2sTagum%2C%20Davao%20del%20Norte!5e0!3m2!1sen!2sph!4v1700000000000"
-          width="100%"
-          height="420"
-          style="border:0; border-radius: 12px;"
-          allowfullscreen=""
-          loading="lazy">
-        </iframe>
-      </div>
+      <form id="contact-form" class="card" style="gap: 14px;">
+        <h2 style="margin-bottom: 4px;">Send a Message</h2>
+        <input type="text" id="contact-name" placeholder="Your Name" required style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-light); border-radius: 12px; font-family: inherit;" />
+        <input type="email" id="contact-email" placeholder="Your Email Address" required style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-light); border-radius: 12px; font-family: inherit;" />
+        <textarea id="contact-message" rows="4" placeholder="How can we help you?" required style="width: 100%; padding: 11px 14px; border: 1px solid var(--border-light); border-radius: 12px; font-family: inherit;"></textarea>
+        <button type="submit" class="btn btn-primary btn-full">Send Message</button>
+        <div id="contact-status" class="alert hidden" style="margin-bottom: 0;"></div>
+      </form>
     </div>
   </main>
 
   <div id="ai-chatbot"></div>
-
   <script src="js/config.js"></script>
   <script src="js/cart.js"></script>
-  <script src="js/contact.js"></script>
+  <script src="js/products.js"></script>
   <script src="js/chatbot.js"></script>
 </body>
 </html>
