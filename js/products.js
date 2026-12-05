@@ -99,6 +99,13 @@ async function loadProducts() {
   });
 }
 
+function hasValidReviewContent(review) {
+  if (!review || typeof review !== "object") return false;
+  const author = String(review.name || "").trim();
+  const comment = String(review.comment || "").trim();
+  return author.length > 0 && comment.length > 0;
+}
+
 async function loadReviewsAndTracking() {
   const reviewsContainer = document.getElementById("reviews-list");
   const trackBtn = document.getElementById("track-btn");
@@ -107,14 +114,20 @@ async function loadReviewsAndTracking() {
     try {
       const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getStoreData`);
       const data = await res.json();
-      if (Array.isArray(data.reviews) && data.reviews.length > 0) {
-        reviewsContainer.innerHTML = data.reviews.map(r => `
+      const validReviews = Array.isArray(data.reviews)
+        ? data.reviews.filter(hasValidReviewContent)
+        : [];
+
+      if (validReviews.length > 0) {
+        reviewsContainer.innerHTML = validReviews.map(r => `
           <div class="card review-card">
-            <strong>${r.name}</strong> <span>${"⭐".repeat(Number(r.rating) || 5)}</span>
-            <p style="margin-top:8px;">"${r.comment}"</p>
+            <strong>${String(r.name).trim()}</strong> <span>${"⭐".repeat(Number(r.rating) || 5)}</span>
+            <p style="margin-top:8px;">"${String(r.comment).trim()}"</p>
             <small style="color:#78716c;">${r.date || ""}</small>
           </div>
         `).join("");
+      } else {
+        reviewsContainer.innerHTML = `<p style="color:#78716c;">No customer reviews yet.</p>`;
       }
     } catch (e) {
       console.error(e);
@@ -129,14 +142,23 @@ async function loadReviewsAndTracking() {
       const ratingEl = document.getElementById("rev-rating") || document.getElementById("review-rating");
       const commentEl = document.getElementById("rev-comment") || document.getElementById("review-comment");
 
+      const nameVal = nameEl ? nameEl.value.trim() : "";
+      const ratingVal = ratingEl ? ratingEl.value : "5";
+      const commentVal = commentEl ? commentEl.value.trim() : "";
+
+      if (!nameVal || !commentVal) {
+        alert("Please enter both your name and your review comment.");
+        return;
+      }
+
       await fetch(CONFIG.APPS_SCRIPT_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({
           action: "addReview",
-          name: nameEl ? nameEl.value : "",
-          rating: ratingEl ? ratingEl.value : "5",
-          comment: commentEl ? commentEl.value : ""
+          name: nameVal,
+          rating: ratingVal,
+          comment: commentVal
         })
       });
       alert("Thank you! Your review has been posted.");
