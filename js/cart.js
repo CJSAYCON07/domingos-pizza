@@ -1,40 +1,120 @@
 let cart = JSON.parse(localStorage.getItem("domingos_cart")) || [];
 
+const FALLBACK_PRICES = {
+  "pepperoni feast": 349,
+  "hawaiian tropical": 329,
+  "four cheese melt": 379,
+  "meat lovers supreme": 429,
+  "margherita classic": 299,
+  "truffle mushroom bianco": 449,
+  "bbq chicken & bacon": 389,
+  "spicy diavola": 399,
+  "garlic shrimp scampi": 459,
+  "garden veggie primavera": 319
+};
+
 function saveCart() {
   localStorage.setItem("domingos_cart", JSON.stringify(cart));
   updateCartUI();
 }
 
-function normalizePrice(rawPrice) {
-  if (typeof rawPrice === "number") return Number.isFinite(rawPrice) ? rawPrice : 0;
-  const cleaned = String(rawPrice || "0").replace(/[^0-9.]/g, "");
-  const parsed = parseFloat(cleaned);
-  return Number.isFinite(parsed) ? parsed : 0;
+function normalizePrice(rawPrice, fallbackName = "") {
+  if (typeof rawPrice === "number") {
+    if (Number.isFinite(rawPrice) && rawPrice > 0) return rawPrice;
+  } else if (rawPrice !== undefined && rawPrice !== null) {
+    const cleaned = String(rawPrice).replace(/[^0-9.]/g, "");
+    const parsed = parseFloat(cleaned);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+
+  const key = String(fallbackName || "").trim().toLowerCase();
+  return FALLBACK_PRICES[key] ?? 0;
+}
+
+function resolveProductFields(rawProduct) {
+  if (!rawProduct) {
+    return { id: "pizza-item", name: "Artisan Pizza", price: 0 };
+  }
+
+  if (typeof rawProduct === "string") {
+    const cleanName = rawProduct.trim() || "Artisan Pizza";
+    const slug =
+      cleanName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "pizza-item";
+    return {
+      id: slug,
+      name: cleanName,
+      price: normalizePrice(null, cleanName)
+    };
+  }
+
+  const rawName =
+    rawProduct.name ??
+    rawProduct.title ??
+    rawProduct.productName ??
+    rawProduct.flavor ??
+    "Artisan Pizza";
+
+  const name = String(rawName).trim() || "Artisan Pizza";
+
+  const rawId =
+    rawProduct.id ??
+    rawProduct._id ??
+    rawProduct.productId ??
+    rawProduct.sku ??
+    rawProduct.code;
+
+  const id =
+    rawId !== undefined && rawId !== null && String(rawId).trim() !== ""
+      ? String(rawId).trim()
+      : name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") || "pizza-item";
+
+  const rawPrice =
+    rawProduct.price ??
+    rawProduct.amount ??
+    rawProduct.unitPrice ??
+    rawProduct.cost;
+
+  const price = normalizePrice(rawPrice, name);
+
+  return { id, name, price };
 }
 
 function addToCart(product) {
-  if (!product || !product.name) return;
+  const normalized = resolveProductFields(product);
 
-  const normalizedId = String(
-    product.id ?? product.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+  const existing = cart.find(
+    item =>
+      String(item.id) === normalized.id ||
+      String(item.name || "").trim().toLowerCase() === normalized.name.toLowerCase()
   );
-  const normalizedPrice = normalizePrice(product.price);
 
-  const existing = cart.find(item => String(item.id) === normalizedId);
   if (existing) {
     existing.qty = (Number(existing.qty) || 1) + 1;
+    if (!existing.name) existing.name = normalized.name;
+    if (!(Number(existing.price) > 0) && normalized.price > 0) {
+      existing.price = normalized.price;
+    }
   } else {
     cart.push({
-      id: normalizedId,
-      name: product.name,
-      price: normalizedPrice,
+      id: normalized.id,
+      name: normalized.name,
+      price: normalized.price,
       qty: 1
     });
   }
 
   saveCart();
+
   const drawer = document.getElementById("cart-drawer");
-  if (drawer) drawer.classList.remove("hidden");
+  if (drawer) {
+    drawer.classList.remove("hidden");
+  }
 }
 
 function changeItemQty(id, delta) {
@@ -57,17 +137,25 @@ function removeFromCart(id) {
 function updateCartUI() {
   const countEls = document.querySelectorAll("#nav-cart-count");
   const totalQty = cart.reduce((sum, i) => sum + (Number(i.qty) || 1), 0);
-  countEls.forEach(el => (el.textContent = totalQty));
+  countEls.forEach(el => {
+    el.textContent = totalQty;
+  });
 
   const itemsContainer = document.getElementById("cart-items");
   const totalPriceEl = document.getElementById("cart-total-price");
   if (!itemsContainer || !totalPriceEl) return;
 
-  itemsContainer.innerHTML = cart.length === 0 ? "<p>Your cart is empty.</p>" : "";
+  if (cart.length === 0) {
+    itemsContainer.innerHTML = "<p>Your cart is empty.</p>";
+    totalPriceEl.textContent = "0";
+    return;
+  }
 
+  itemsContainer.innerHTML = "";
   let total = 0;
+
   cart.forEach(item => {
-    const unitPrice = normalizePrice(item.price);
+    const unitPrice = normalizePrice(item.price, item.name);
     const qty = Number(item.qty) || 1;
     const subtotal = unitPrice * qty;
     total += subtotal;
@@ -217,7 +305,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!paymentInfo) return;
 
       const payBtn = document.getElementById("pay-xendit-btn");
-      const totalAmount = cart.reduce((sum, i) => sum + normalizePrice(i.price) * (Number(i.qty) || 1), 0);
+      const totalAmount = cart.reduce(
+        (sum, i) => sum + normalizePrice(i.price, i.name) * (Number(i.qty) || 1),
+        0
+      );
       const orderId = "DOM-" + Date.now();
       const customerName = document.getElementById("cust-name")?.value || "";
       const customerEmail = document.getElementById("cust-email")?.value || "";
