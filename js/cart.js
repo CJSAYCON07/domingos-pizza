@@ -5,26 +5,58 @@ function saveCart() {
   updateCartUI();
 }
 
+function normalizePrice(rawPrice) {
+  if (typeof rawPrice === "number") return Number.isFinite(rawPrice) ? rawPrice : 0;
+  const cleaned = String(rawPrice || "0").replace(/[^0-9.]/g, "");
+  const parsed = parseFloat(cleaned);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 function addToCart(product) {
-  const existing = cart.find(item => item.id === product.id);
+  if (!product || !product.name) return;
+
+  const normalizedId = String(
+    product.id ?? product.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+  );
+  const normalizedPrice = normalizePrice(product.price);
+
+  const existing = cart.find(item => String(item.id) === normalizedId);
   if (existing) {
-    existing.qty += 1;
+    existing.qty = (Number(existing.qty) || 1) + 1;
   } else {
-    cart.push({ ...product, qty: 1 });
+    cart.push({
+      id: normalizedId,
+      name: product.name,
+      price: normalizedPrice,
+      qty: 1
+    });
   }
+
   saveCart();
   const drawer = document.getElementById("cart-drawer");
   if (drawer) drawer.classList.remove("hidden");
 }
 
+function changeItemQty(id, delta) {
+  const target = cart.find(item => String(item.id) === String(id));
+  if (!target) return;
+  const nextQty = (Number(target.qty) || 1) + delta;
+  if (nextQty <= 0) {
+    removeFromCart(id);
+  } else {
+    target.qty = nextQty;
+    saveCart();
+  }
+}
+
 function removeFromCart(id) {
-  cart = cart.filter(item => item.id !== id);
+  cart = cart.filter(item => String(item.id) !== String(id));
   saveCart();
 }
 
 function updateCartUI() {
   const countEls = document.querySelectorAll("#nav-cart-count");
-  const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+  const totalQty = cart.reduce((sum, i) => sum + (Number(i.qty) || 1), 0);
   countEls.forEach(el => (el.textContent = totalQty));
 
   const itemsContainer = document.getElementById("cart-items");
@@ -35,15 +67,24 @@ function updateCartUI() {
 
   let total = 0;
   cart.forEach(item => {
-    total += item.price * item.qty;
+    const unitPrice = normalizePrice(item.price);
+    const qty = Number(item.qty) || 1;
+    const subtotal = unitPrice * qty;
+    total += subtotal;
+
     const div = document.createElement("div");
     div.className = "cart-item";
     div.innerHTML = `
-      <div>
-        <strong>${item.name}</strong><br/>
-        <small>₱${item.price} x ${item.qty}</small>
+      <div class="cart-item-details">
+        <strong>${item.name}</strong>
+        <small>₱${unitPrice.toLocaleString()} × ${qty} = <strong>₱${subtotal.toLocaleString()}</strong></small>
       </div>
-      <button onclick="removeFromCart('${item.id}')" class="btn btn-outline">Remove</button>
+      <div class="cart-item-controls">
+        <button type="button" onclick="changeItemQty('${item.id}', -1)" aria-label="Decrease quantity">−</button>
+        <span>${qty}</span>
+        <button type="button" onclick="changeItemQty('${item.id}', 1)" aria-label="Increase quantity">+</button>
+        <button type="button" onclick="removeFromCart('${item.id}')" class="btn btn-outline" style="padding: 6px 10px; font-size: 0.8rem;">Remove</button>
+      </div>
     `;
     itemsContainer.appendChild(div);
   });
@@ -176,7 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!paymentInfo) return;
 
       const payBtn = document.getElementById("pay-xendit-btn");
-      const totalAmount = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const totalAmount = cart.reduce((sum, i) => sum + normalizePrice(i.price) * (Number(i.qty) || 1), 0);
       const orderId = "DOM-" + Date.now();
       const customerName = document.getElementById("cust-name")?.value || "";
       const customerEmail = document.getElementById("cust-email")?.value || "";
