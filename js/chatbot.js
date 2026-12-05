@@ -3,59 +3,89 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!host) return;
 
   host.innerHTML = `
-    <button class="chat-toggle" id="chat-open">🤖 Pizza AI Assistant</button>
+    <button type="button" class="chat-toggle" id="chat-open">🤖 Pizza AI Assistant</button>
     <div class="chat-window hidden" id="chat-box">
       <div class="chat-head">
         <span>Domingo's AI Concierge</span>
-        <button id="chat-close" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button>
+        <button type="button" id="chat-close" class="chat-close-btn" aria-label="Close chat">✕</button>
       </div>
       <div class="chat-body" id="chat-messages">
-        <div class="msg-bot">Hi! I'm Domingo's AI Assistant. Ask me about our 5 pizza flavors, prices, allergens, or Xendit payment methods!</div>
+        <div class="msg-bot">Hi! I'm Domingo's AI Assistant. Ask me about our pizza flavors, prices, vegetarian options, or Xendit payment methods!</div>
       </div>
       <div class="chat-input-row">
-        <input type="text" id="chat-input" placeholder="Ask about pizzas..." />
-        <button id="chat-send">Send</button>
+        <input type="text" id="chat-input" placeholder="Ask about pizzas..." autocomplete="off" />
+        <button type="button" id="chat-send">Send</button>
       </div>
     </div>
   `;
 
   const box = document.getElementById("chat-box");
-  document.getElementById("chat-open").onclick = () => box.classList.toggle("hidden");
-  document.getElementById("chat-close").onclick = () => box.classList.add("hidden");
+  const openBtn = document.getElementById("chat-open");
+  const closeBtn = document.getElementById("chat-close");
+  const input = document.getElementById("chat-input");
+  const sendBtn = document.getElementById("chat-send");
+  const msgs = document.getElementById("chat-messages");
+
+  openBtn.addEventListener("click", () => {
+    box.classList.toggle("hidden");
+    if (!box.classList.contains("hidden")) {
+      input.focus();
+    }
+  });
+
+  closeBtn.addEventListener("click", () => {
+    box.classList.add("hidden");
+  });
+
+  function escapeHTML(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   function replyToUser(text) {
     const q = text.toLowerCase();
-    if (q.includes("flavor") || q.includes("menu") || q.includes("pizza")) {
-      return "We serve 5 signature flavors: Pepperoni Feast (₱349), Hawaiian Tropical (₱329), Four Cheese Melt (₱379), Meat Lovers Supreme (₱429), and Margherita Classic (₱299).";
+
+    if (q.includes("flavor") || q.includes("menu") || q.includes("pizza") || q.includes("price")) {
+      return "Our menu features Pepperoni Feast (₱349), Hawaiian Tropical (₱329), Four Cheese Melt (₱379), Meat Lovers Supreme (₱429), Margherita Classic (₱299), Truffle Mushroom Bianco (₱449), BBQ Chicken & Bacon (₱389), Spicy Diavola (₱399), Garlic Shrimp Scampi (₱459), and Garden Veggie Primavera (₱319).";
     }
-    if (q.includes("vegetarian") || q.includes("no meat")) {
-      return "Our Margherita Classic (₱299) and Four Cheese Melt (₱379) are 100% meat-free!";
+    if (q.includes("vegetarian") || q.includes("no meat") || q.includes("veggie")) {
+      return "Margherita Classic (₱299), Four Cheese Melt (₱379), and Garden Veggie Primavera (₱319) are meat-free options!";
     }
     if (q.includes("pay") || q.includes("xendit") || q.includes("gcash") || q.includes("maya")) {
       return "We use Xendit Secure Checkout! You can pay via GCash, Maya, Credit/Debit Cards, or Online Banking.";
     }
-    if (q.includes("best") || q.includes("recommend")) {
-      return "Our #1 bestseller is the Pepperoni Feast (₱349), and for heavy appetites, try the Meat Lovers Supreme (₱429)!";
+    if (q.includes("best") || q.includes("recommend") || q.includes("bestseller")) {
+      return "Pepperoni Feast (₱349) is a top seller, Truffle Mushroom Bianco (₱449) is a gourmet favorite, and Spicy Diavola (₱399) brings great heat!";
     }
-    return "You can order directly on our Menu page and track your order using your DOM- order ID. Need flavor recommendations?";
+    if (q.includes("track") || q.includes("order")) {
+      return "You can place your order via the cart drawer and track it using your DOM- order ID in the Track Your Order section.";
+    }
+
+    return "Ask me about our pizza flavors, prices, vegetarian choices, recommendations, or Xendit payment methods!";
   }
 
   function handleSend() {
-    const input = document.getElementById("chat-input");
-    const msgs = document.getElementById("chat-messages");
     const val = input.value.trim();
     if (!val) return;
 
-    msgs.innerHTML += `<div class="msg-user">${val}</div>`;
+    msgs.innerHTML += `<div class="msg-user">${escapeHTML(val)}</div>`;
     input.value = "";
+    msgs.scrollTop = msgs.scrollHeight;
+
     setTimeout(() => {
       msgs.innerHTML += `<div class="msg-bot">${replyToUser(val)}</div>`;
       msgs.scrollTop = msgs.scrollHeight;
-    }, 350);
+    }, 300);
   }
 
-  document.getElementById("chat-send").onclick = handleSend;
-  document.getElementById("chat-input").addEventListener("keypress", (e) => {
-    if (e.key === "Enter") handleSend();
+  sendBtn.addEventListener("click", handleSend);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSend();
+    }
   });
 });
