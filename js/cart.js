@@ -85,6 +85,32 @@ function resolveProductFields(rawProduct) {
   return { id, name, price };
 }
 
+function ensureCartBackdrop() {
+  let backdrop = document.getElementById("cart-backdrop");
+  if (!backdrop) {
+    backdrop = document.createElement("div");
+    backdrop.id = "cart-backdrop";
+    backdrop.className = "cart-backdrop hidden";
+    backdrop.addEventListener("click", closeCartDrawer);
+    document.body.appendChild(backdrop);
+  }
+  return backdrop;
+}
+
+function openCartDrawer() {
+  const drawer = document.getElementById("cart-drawer");
+  const backdrop = ensureCartBackdrop();
+  if (drawer) drawer.classList.remove("hidden");
+  if (backdrop) backdrop.classList.remove("hidden");
+}
+
+function closeCartDrawer() {
+  const drawer = document.getElementById("cart-drawer");
+  const backdrop = document.getElementById("cart-backdrop");
+  if (drawer) drawer.classList.add("hidden");
+  if (backdrop) backdrop.classList.add("hidden");
+}
+
 function addToCart(product) {
   const normalized = resolveProductFields(product);
 
@@ -110,11 +136,7 @@ function addToCart(product) {
   }
 
   saveCart();
-
-  const drawer = document.getElementById("cart-drawer");
-  if (drawer) {
-    drawer.classList.remove("hidden");
-  }
+  openCartDrawer();
 }
 
 function changeItemQty(id, delta) {
@@ -192,40 +214,36 @@ function renderGcashQrPaymentUI() {
 
   const wrapper = document.createElement("div");
   wrapper.id = "gcash-qr-panel";
-  wrapper.style.marginTop = "14px";
-  wrapper.style.marginBottom = "14px";
-  wrapper.style.padding = "12px";
-  wrapper.style.border = "1px solid #d1d5db";
-  wrapper.style.borderRadius = "8px";
+  wrapper.className = "payment-panel";
 
   wrapper.innerHTML = `
-    <p style="margin: 0 0 8px; font-weight: 600;">Choose Payment Option</p>
-    <label style="display: block; margin-bottom: 6px; cursor: pointer;">
+    <p class="payment-panel-title">Choose Payment Option</p>
+    <label class="payment-option">
       <input type="radio" name="payment_option" value="xendit" checked />
-      Pay via Xendit (Test Mode)
+      <span>Pay via Xendit (Test Mode)</span>
     </label>
-    <label style="display: block; margin-bottom: 10px; cursor: pointer;">
+    <label class="payment-option">
       <input type="radio" name="payment_option" value="gcash_qr" />
-      Pay via GCash QR Code
+      <span>Pay via GCash QR Code</span>
     </label>
 
     <div id="gcash-qr-panel-details" style="display: none;">
-      <p style="margin: 0 0 6px; font-size: 0.85rem;">
+      <p class="gcash-note">
         Scan the GCash QR code, then enter your reference number:
       </p>
       <img
         src="images/gcash-qr.jpg"
         alt="GCash QR Code"
-        style="max-width: 150px; width: 100%; height: auto; display: block; margin: 0 auto 8px; border-radius: 6px;"
+        class="gcash-qr-img"
       />
-      <label for="gcash-ref-input" style="display: block; font-size: 0.85rem; margin-bottom: 4px;">
+      <label for="gcash-ref-input" class="gcash-label">
         GCash Reference Number *
       </label>
       <input
         type="text"
         id="gcash-ref-input"
         placeholder="e.g. 1234 567 890123"
-        style="width: 100%; padding: 8px; border: 1px solid #9ca3af; border-radius: 6px; box-sizing: border-box;"
+        class="gcash-ref-input"
       />
     </div>
   `;
@@ -244,7 +262,7 @@ function renderGcashQrPaymentUI() {
       const useQr = radio.value === "gcash_qr" && radio.checked;
       detailsEl.style.display = useQr ? "block" : "none";
       if (useQr) {
-        detailsEl.scrollIntoView({ behavior: "smooth", block: "end" });
+        detailsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
       if (payBtn) {
         payBtn.textContent = useQr ? "Submit GCash QR Order" : "Pay Securely via Xendit";
@@ -279,19 +297,25 @@ function getGcashPaymentData() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  ensureCartBackdrop();
   updateCartUI();
   renderGcashQrPaymentUI();
 
   const openBtn = document.getElementById("open-cart-btn");
   const closeBtn = document.getElementById("close-cart-btn");
-  const drawer = document.getElementById("cart-drawer");
 
-  if (openBtn && drawer) {
-    openBtn.addEventListener("click", () => drawer.classList.remove("hidden"));
+  if (openBtn) {
+    openBtn.addEventListener("click", openCartDrawer);
   }
-  if (closeBtn && drawer) {
-    closeBtn.addEventListener("click", () => drawer.classList.add("hidden"));
+  if (closeBtn) {
+    closeBtn.addEventListener("click", closeCartDrawer);
   }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeCartDrawer();
+    }
+  });
 
   const checkoutForm = document.getElementById("checkout-form");
   if (checkoutForm) {
