@@ -204,7 +204,7 @@ function updateCartUI() {
         <button type="button" onclick="changeItemQty('${item.id}', -1)" aria-label="Decrease quantity">−</button>
         <span class="cart-qty-badge">${qty}</span>
         <button type="button" onclick="changeItemQty('${item.id}', 1)" aria-label="Increase quantity">+</button>
-        <button type="button" onclick="removeFromCart('${item.id}')" class="cart-remove-btn">Remove</button>
+        <button type="button" onclick="removeFromCart('${item.id}')" class="cart-remove-btn" aria-label="Remove ${item.name}">×</button>
       </div>
     `;
     itemsContainer.appendChild(div);
@@ -229,25 +229,29 @@ function renderGcashQrPaymentUI() {
 
   wrapper.innerHTML = `
     <p class="payment-box-title">💳 Choose Payment Option</p>
-    <label class="payment-radio-option">
-      <input type="radio" name="payment_option" value="xendit" checked />
-      <span>Pay via Xendit (Test Mode)</span>
-    </label>
-    <label class="payment-radio-option">
-      <input type="radio" name="payment_option" value="gcash_qr" />
-      <span>Pay via GCash QR Code</span>
-    </label>
+    <div class="payment-options-group">
+      <label class="payment-radio-option">
+        <input type="radio" name="payment_option" value="xendit" checked />
+        <span>Pay via Xendit (Test Mode)</span>
+      </label>
+      <label class="payment-radio-option">
+        <input type="radio" name="payment_option" value="gcash_qr" />
+        <span>Pay via GCash QR Code</span>
+      </label>
+    </div>
 
     <div id="gcash-qr-panel-details" class="gcash-qr-details" style="display: none;">
-      <p class="gcash-qr-note">
-        Scan the GCash QR code, then enter your reference number:
-      </p>
-      <img
-        src="images/gcash-qr.jpg"
-        alt="GCash QR Code"
-        class="gcash-qr-img"
-        style="width: 150px; max-width: 150px; height: 150px; max-height: 150px; object-fit: contain; display: block; margin: 8px auto 12px; padding: 6px; background: #ffffff; border: 2px solid #e7e5e4; border-radius: 12px;"
-      />
+      <div class="gcash-qr-card">
+        <div class="gcash-qr-card-header">GCash Express QR Payment</div>
+        <p class="gcash-qr-note">
+          Scan with GCash App &amp; enter your reference number below
+        </p>
+        <img
+          src="images/gcash-qr.jpg"
+          alt="GCash QR Code"
+          class="gcash-qr-img"
+        />
+      </div>
       <label for="gcash-ref-input" class="gcash-ref-label">
         GCash Reference Number *
       </label>
