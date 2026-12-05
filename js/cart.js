@@ -13,6 +13,44 @@ const FALLBACK_PRICES = {
   "garden veggie primavera": 319
 };
 
+function openCartDrawer() {
+  const drawer = document.getElementById("cart-drawer");
+  const backdrop = document.getElementById("cart-backdrop");
+  if (drawer) drawer.classList.remove("hidden");
+  if (backdrop) backdrop.classList.remove("hidden");
+}
+
+function closeCartDrawer() {
+  const drawer = document.getElementById("cart-drawer");
+  const backdrop = document.getElementById("cart-backdrop");
+  if (drawer) drawer.classList.add("hidden");
+  if (backdrop) backdrop.classList.add("hidden");
+}
+
+function ensureCartExitControls() {
+  const drawer = document.getElementById("cart-drawer");
+  if (!drawer) return;
+
+  if (!document.getElementById("cart-backdrop")) {
+    const backdrop = document.createElement("div");
+    backdrop.id = "cart-backdrop";
+    backdrop.className = "cart-backdrop hidden";
+    backdrop.addEventListener("click", closeCartDrawer);
+    drawer.parentNode.insertBefore(backdrop, drawer);
+  }
+
+  const footer = drawer.querySelector(".cart-footer");
+  if (footer && !document.getElementById("keep-browsing-btn")) {
+    const keepBtn = document.createElement("button");
+    keepBtn.type = "button";
+    keepBtn.id = "keep-browsing-btn";
+    keepBtn.className = "btn btn-outline btn-full keep-browsing-btn";
+    keepBtn.textContent = "← Keep Browsing Menu";
+    keepBtn.addEventListener("click", closeCartDrawer);
+    footer.appendChild(keepBtn);
+  }
+}
+
 function saveCart() {
   localStorage.setItem("domingos_cart", JSON.stringify(cart));
   updateCartUI();
@@ -85,32 +123,6 @@ function resolveProductFields(rawProduct) {
   return { id, name, price };
 }
 
-function ensureCartBackdrop() {
-  let backdrop = document.getElementById("cart-backdrop");
-  if (!backdrop) {
-    backdrop = document.createElement("div");
-    backdrop.id = "cart-backdrop";
-    backdrop.className = "cart-backdrop hidden";
-    backdrop.addEventListener("click", closeCartDrawer);
-    document.body.appendChild(backdrop);
-  }
-  return backdrop;
-}
-
-function openCartDrawer() {
-  const drawer = document.getElementById("cart-drawer");
-  const backdrop = ensureCartBackdrop();
-  if (drawer) drawer.classList.remove("hidden");
-  if (backdrop) backdrop.classList.remove("hidden");
-}
-
-function closeCartDrawer() {
-  const drawer = document.getElementById("cart-drawer");
-  const backdrop = document.getElementById("cart-backdrop");
-  if (drawer) drawer.classList.add("hidden");
-  if (backdrop) backdrop.classList.add("hidden");
-}
-
 function addToCart(product) {
   const normalized = resolveProductFields(product);
 
@@ -136,7 +148,6 @@ function addToCart(product) {
   }
 
   saveCart();
-  openCartDrawer();
 }
 
 function changeItemQty(id, delta) {
@@ -168,7 +179,7 @@ function updateCartUI() {
   if (!itemsContainer || !totalPriceEl) return;
 
   if (cart.length === 0) {
-    itemsContainer.innerHTML = "<p>Your cart is empty.</p>";
+    itemsContainer.innerHTML = "<p class=\"empty-cart-msg\">🍕 Your cart is empty. Add a hot pizza from the menu!</p>";
     totalPriceEl.textContent = "0";
     return;
   }
@@ -191,7 +202,7 @@ function updateCartUI() {
       </div>
       <div class="cart-item-controls">
         <button type="button" onclick="changeItemQty('${item.id}', -1)" aria-label="Decrease quantity">−</button>
-        <span>${qty}</span>
+        <span class="cart-qty-badge">${qty}</span>
         <button type="button" onclick="changeItemQty('${item.id}', 1)" aria-label="Increase quantity">+</button>
         <button type="button" onclick="removeFromCart('${item.id}')" class="cart-remove-btn">Remove</button>
       </div>
@@ -214,21 +225,21 @@ function renderGcashQrPaymentUI() {
 
   const wrapper = document.createElement("div");
   wrapper.id = "gcash-qr-panel";
-  wrapper.className = "payment-panel";
+  wrapper.className = "payment-box";
 
   wrapper.innerHTML = `
-    <p class="payment-panel-title">Choose Payment Option</p>
-    <label class="payment-option">
+    <p class="payment-box-title">💳 Choose Payment Option</p>
+    <label class="payment-radio-option">
       <input type="radio" name="payment_option" value="xendit" checked />
       <span>Pay via Xendit (Test Mode)</span>
     </label>
-    <label class="payment-option">
+    <label class="payment-radio-option">
       <input type="radio" name="payment_option" value="gcash_qr" />
       <span>Pay via GCash QR Code</span>
     </label>
 
-    <div id="gcash-qr-panel-details" style="display: none;">
-      <p class="gcash-note">
+    <div id="gcash-qr-panel-details" class="gcash-qr-details" style="display: none;">
+      <p class="gcash-qr-note">
         Scan the GCash QR code, then enter your reference number:
       </p>
       <img
@@ -236,14 +247,14 @@ function renderGcashQrPaymentUI() {
         alt="GCash QR Code"
         class="gcash-qr-img"
       />
-      <label for="gcash-ref-input" class="gcash-label">
+      <label for="gcash-ref-input" class="gcash-ref-label">
         GCash Reference Number *
       </label>
       <input
         type="text"
         id="gcash-ref-input"
-        placeholder="e.g. 1234 567 890123"
         class="gcash-ref-input"
+        placeholder="e.g. 1234 567 890123"
       />
     </div>
   `;
@@ -262,7 +273,7 @@ function renderGcashQrPaymentUI() {
       const useQr = radio.value === "gcash_qr" && radio.checked;
       detailsEl.style.display = useQr ? "block" : "none";
       if (useQr) {
-        detailsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        detailsEl.scrollIntoView({ behavior: "smooth", block: "end" });
       }
       if (payBtn) {
         payBtn.textContent = useQr ? "Submit GCash QR Order" : "Pay Securely via Xendit";
@@ -297,7 +308,7 @@ function getGcashPaymentData() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  ensureCartBackdrop();
+  ensureCartExitControls();
   updateCartUI();
   renderGcashQrPaymentUI();
 
