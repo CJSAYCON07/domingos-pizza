@@ -1,3 +1,79 @@
+const PENDING_REVIEWS_KEY = "domingos_pending_reviews";
+
+function getPendingReviews() {
+  try {
+    return JSON.parse(sessionStorage.getItem(PENDING_REVIEWS_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function savePendingReview(rev) {
+  const existing = getPendingReviews();
+  existing.push(rev);
+  sessionStorage.setItem(PENDING_REVIEWS_KEY, JSON.stringify(existing));
+}
+
+function clearMatchedPendingReviews(serverReviews) {
+  const pending = getPendingReviews();
+  if (pending.length === 0) return;
+  const remaining = pending.filter(p => {
+    const pName = String(p.name || "").trim().toLowerCase();
+    const pComment = String(p.comment || "").trim().toLowerCase();
+    return !serverReviews.some(
+      s =>
+        String(s.name || "").trim().toLowerCase() === pName &&
+        String(s.comment || "").trim().toLowerCase() === pComment
+    );
+  });
+  sessionStorage.setItem(PENDING_REVIEWS_KEY, JSON.stringify(remaining));
+}
+
+function hasValidReviewContent(review) {
+  if (!review || typeof review !== "object") return false;
+  const author = String(review.name || "").trim();
+  const comment = String(review.comment || "").trim();
+  return author.length > 0 && comment.length > 0;
+}
+
+function deduplicateReviews(list) {
+  const seen = new Set();
+  return list.filter(r => {
+    const key = [
+      String(r.name || "").trim().toLowerCase(),
+      String(r.comment || "").trim().toLowerCase(),
+      String(r.rating || "5").trim()
+    ].join("|");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function renderReviewsList(reviewsContainer, rawReviews) {
+  const combined = deduplicateReviews(
+    [...(Array.isArray(rawReviews) ? rawReviews : []), ...getPendingReviews()].filter(
+      hasValidReviewContent
+    )
+  );
+
+  if (combined.length > 0) {
+    reviewsContainer.innerHTML = combined
+      .map(
+        r => `
+      <div class="card review-card">
+        <strong>${String(r.name).trim()}</strong> <span>${"⭐".repeat(Number(r.rating) || 5)}</span>
+        <p style="margin-top:8px;">"${String(r.comment).trim()}"</p>
+        <small style="color:#78716c;">${r.date || "Just now"}</small>
+      </div>
+    `
+      )
+      .join("");
+  } else {
+    reviewsContainer.innerHTML = `<p style="color:#78716c;">No customer reviews yet.</p>`;
+  }
+}
+
 async function loadProducts() {
   let products = [
     {
@@ -99,48 +175,34 @@ async function loadProducts() {
   });
 }
 
-function hasValidReviewContent(review) {
-  if (!review || typeof review !== "object") return false;
-  const author = String(review.name || "").trim();
-  const comment = String(review.comment || "").trim();
-  return author.length > 0 && comment.length > 0;
-}
-
 async function loadReviewsAndTracking() {
   const reviewsContainer = document.getElementById("reviews-list");
   const trackBtn = document.getElementById("track-btn");
 
   if (reviewsContainer && typeof CONFIG !== "undefined" && CONFIG.APPS_SCRIPT_URL && CONFIG.APPS_SCRIPT_URL.startsWith("https")) {
     try {
-      const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getStoreData`);
+      const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getStoreData&t=${Date.now()}`, {
+        cache: "no-store"
+      });
       const data = await res.json();
-      const validReviews = Array.isArray(data.reviews)
-        ? data.reviews.filter(hasValidReviewContent)
-        : [];
-
-      if (validReviews.length > 0) {
-        reviewsContainer.innerHTML = validReviews.map(r => `
-          <div class="card review-card">
-            <strong>${String(r.name).trim()}</strong> <span>${"⭐".repeat(Number(r.rating) || 5)}</span>
-            <p style="margin-top:8px;">"${String(r.comment).trim()}"</p>
-            <small style="color:#78716c;">${r.date || ""}</small>
-          </div>
-        `).join("");
-      } else {
-        reviewsContainer.innerHTML = `<p style="color:#78716c;">No customer reviews yet.</p>`;
-      }
+      const serverReviews = Array.isArray(data.reviews) ? data.reviews : [];
+      clearMatchedPendingReviews(serverReviews);
+      renderReviewsList(reviewsContainer, serverReviews);
     } catch (e) {
       console.error(e);
+      renderReviewsList(reviewsContainer, []);
     }
   }
 
   const revForm = document.getElementById("review-form");
-  if (revForm && typeof CONFIG !== "undefined" && CONFIG.APPS_SCRIPT_URL) {
+  if (revForm && typeof CONFIG !== "undefined" && CONFIG.APPS_SCRIPT_URL && !revForm.dataset.bound) {
+    revForm.dataset.bound = "true";
     revForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const nameEl = document.getElementById("rev-name") || document.getElementById("reviewer-name");
       const ratingEl = document.getElementById("rev-rating") || document.getElementById("review-rating");
       const commentEl = document.getElementById("rev-comment") || document.getElementById("review-comment");
+      const submitBtn = revForm.querySelector('button[type="submit"]');
 
       const nameVal = nameEl ? nameEl.value.trim() : "";
       const ratingVal = ratingEl ? ratingEl.value : "5";
@@ -151,28 +213,61 @@ async function loadReviewsAndTracking() {
         return;
       }
 
-      await fetch(CONFIG.APPS_SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify({
-          action: "addReview",
-          name: nameVal,
-          rating: ratingVal,
-          comment: commentVal
-        })
-      });
-      alert("Thank you! Your review has been posted.");
-      revForm.reset();
-      loadReviewsAndTracking();
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Posting...";
+      }
+
+      const newReview = {
+        name: nameVal,
+        rating: ratingVal,
+        comment: commentVal,
+        date: new Date().toISOString().slice(0, 10)
+      };
+
+      try {
+        await fetch(CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "addReview",
+            name: nameVal,
+            rating: ratingVal,
+            comment: commentVal
+          })
+        });
+
+        savePendingReview(newReview);
+        if (reviewsContainer) {
+          renderReviewsList(reviewsContainer, []);
+        }
+
+        alert("Thank you! Your review has been posted.");
+        revForm.reset();
+
+        await new Promise(resolve => setTimeout(resolve, 800));
+        await loadReviewsAndTracking();
+      } catch (err) {
+        console.error("Error posting review:", err);
+        alert("Could not post review right now. Please try again.");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Post Review";
+        }
+      }
     });
   }
 
-  if (trackBtn && typeof CONFIG !== "undefined" && CONFIG.APPS_SCRIPT_URL) {
+  if (trackBtn && typeof CONFIG !== "undefined" && CONFIG.APPS_SCRIPT_URL && !trackBtn.dataset.bound) {
+    trackBtn.dataset.bound = "true";
     trackBtn.addEventListener("click", async () => {
       const id = document.getElementById("track-order-id").value.trim();
       const out = document.getElementById("track-result");
       out.textContent = "Searching Google Drive database...";
-      const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getStoreData`);
+      const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getStoreData&t=${Date.now()}`, {
+        cache: "no-store"
+      });
       const data = await res.json();
       const order = (data.orders || []).find(o => o.orderId === id);
       if (order) {
