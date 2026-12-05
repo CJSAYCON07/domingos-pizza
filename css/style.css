@@ -289,9 +289,10 @@ h1, h2, h3, .logo, .section-title {
 
 .cart-item {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 10px 12px;
   padding: 14px;
   background: var(--bg-cream);
   border-radius: 14px;
@@ -300,7 +301,7 @@ h1, h2, h3, .logo, .section-title {
 }
 
 .cart-item-info, .cart-item-details {
-  flex: 1;
+  flex: 1 1 160px;
   min-width: 0;
   word-wrap: break-word;
 }
@@ -315,7 +316,7 @@ h1, h2, h3, .logo, .section-title {
 .cart-item-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -331,6 +332,24 @@ h1, h2, h3, .logo, .section-title {
 }
 
 .cart-item-controls button:hover {
+  background: var(--crimson);
+  color: #FFFFFF;
+}
+
+.cart-item-controls .cart-remove-btn {
+  width: auto;
+  height: auto;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: var(--surface);
+  color: var(--crimson);
+  border: 1px solid var(--crimson);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cart-item-controls .cart-remove-btn:hover {
   background: var(--crimson);
   color: #FFFFFF;
 }
