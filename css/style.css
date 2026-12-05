@@ -508,7 +508,7 @@ button.cart-remove-btn:hover {
 }
 
 .gcash-qr-card {
-  max-width: 260px;
+  max-width: 285px;
   margin: 0 auto 12px;
   background: #FFFFFF;
   border: 1px solid #E5E7EB;
@@ -537,16 +537,16 @@ button.cart-remove-btn:hover {
 .cart-footer .gcash-qr-img,
 #gcash-qr-panel-details .gcash-qr-img,
 img.gcash-qr-img {
-  width: 210px !important;
-  min-width: 210px !important;
-  max-width: 210px !important;
-  height: 210px !important;
-  min-height: 210px !important;
-  max-height: 210px !important;
+  width: 245px !important;
+  min-width: 245px !important;
+  max-width: 245px !important;
+  height: 245px !important;
+  min-height: 245px !important;
+  max-height: 245px !important;
   object-fit: contain !important;
   display: block !important;
-  margin: 6px auto 12px !important;
-  padding: 4px !important;
+  margin: 8px auto 12px !important;
+  padding: 8px !important;
   background: #FFFFFF !important;
   border: none !important;
   border-radius: 8px !important;
