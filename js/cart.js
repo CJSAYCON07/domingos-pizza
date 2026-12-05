@@ -171,7 +171,7 @@ function updateCartUI() {
         <button type="button" onclick="changeItemQty('${item.id}', -1)" aria-label="Decrease quantity">−</button>
         <span>${qty}</span>
         <button type="button" onclick="changeItemQty('${item.id}', 1)" aria-label="Increase quantity">+</button>
-        <button type="button" onclick="removeFromCart('${item.id}')" class="btn btn-outline" style="padding: 6px 10px; font-size: 0.8rem;">Remove</button>
+        <button type="button" onclick="removeFromCart('${item.id}')" class="cart-remove-btn">Remove</button>
       </div>
     `;
     itemsContainer.appendChild(div);
