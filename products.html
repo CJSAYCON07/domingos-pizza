@@ -19,7 +19,7 @@
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </nav>
-      <button id="open-cart-btn" class="btn btn-primary">🛒 Cart (<span id="nav-cart-count">0</span>)</button>
+      <button type="button" id="open-cart-btn" class="btn btn-primary">🛒 Cart (<span id="nav-cart-count">0</span>)</button>
     </div>
   </header>
 
@@ -33,22 +33,59 @@
       <h2>Track Your Order</h2>
       <div class="tracker-bar">
         <input type="text" id="track-order-id" placeholder="Enter Order ID (e.g., DOM-173294812)" />
-        <button id="track-btn" class="btn btn-outline">Check Status</button>
+        <button type="button" id="track-btn" class="btn btn-outline">Check Status</button>
       </div>
       <div id="track-result"></div>
     </section>
+
+    <!-- Customer Reviews Section -->
+    <section class="reviews-section">
+      <h2 class="section-title">Customer Reviews</h2>
+
+      <div id="reviews-list" class="product-grid">
+        <article class="card review-card">
+          <div class="review-stars">★★★★★</div>
+          <p>"Crispy crust and loaded pepperoni—arrived hot and right on time."</p>
+          <strong>— Marco R.</strong>
+        </article>
+        <article class="card review-card">
+          <div class="review-stars">★★★★★</div>
+          <p>"The Truffle Mushroom Bianco is rich and flavorful, and checkout with Xendit was super quick."</p>
+          <strong>— Camille T.</strong>
+        </article>
+        <article class="card review-card">
+          <div class="review-stars">★★★★★</div>
+          <p>"Loved the Margherita Classic and Four Cheese Melt. Definitely ordering again!"</p>
+          <strong>— Paolo D.</strong>
+        </article>
+      </div>
+
+      <form id="review-form" class="card review-form">
+        <h3>Leave a Review</h3>
+        <div class="review-form-row">
+          <input type="text" id="reviewer-name" placeholder="Your Name" required />
+          <select id="review-rating" required>
+            <option value="5">★★★★★ (5 Stars)</option>
+            <option value="4">★★★★☆ (4 Stars)</option>
+            <option value="3">★★★☆☆ (3 Stars)</option>
+            <option value="2">★★☆☆☆ (2 Stars)</option>
+            <option value="1">★☆☆☆☆ (1 Star)</option>
+          </select>
+        </div>
+        <textarea id="review-comment" rows="3" placeholder="How was your pizza and delivery?" required></textarea>
+        <button type="submit" class="btn btn-primary">Post Review</button>
+      </form>
+    </section>
   </main>
 
-  <!-- Checkout Drawer / Modal -->
   <aside id="cart-drawer" class="cart-drawer hidden">
     <div class="cart-header">
       <h2>Your Order</h2>
-      <button id="close-cart-btn" class="close-btn" aria-label="Close Cart">&times;</button>
+      <button type="button" id="close-cart-btn" class="close-btn" aria-label="Close Cart">&times;</button>
     </div>
-    
-    <!-- Scrollable list so all ordered items are fully visible -->
+
     <div id="cart-items" class="cart-items"></div>
-    
+
     <div class="cart-footer">
       <div class="cart-total">Total: <strong>₱<span id="cart-total-price">0</span></strong></div>
       <form id="checkout-form" class="checkout-form">
