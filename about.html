@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About Us | Domingo's Pizza</title>
-  <meta name="description" content="Learn about Domingo's Pizza's 48-hour dough fermentation process, fresh local ingredients, and commitment to quality." />
+  <meta name="description" content="Learn about Domingo's Pizza, our dough fermentation, real dairy mozzarella, and hot delivery guarantee." />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -14,38 +14,37 @@
       <nav>
         <ul class="nav-links">
           <li><a href="index.html">Home</a></li>
-          <li><a href="products.html">Menu (5 Flavors)</a></li>
+          <li><a href="products.html">Menu</a></li>
           <li><a href="about.html" class="active">About Us</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </nav>
-      <a href="products.html" class="btn btn-primary">Order Now (<span id="nav-cart-count">0</span>)</a>
+      <a href="products.html" class="btn btn-primary">Order Now</a>
     </div>
   </header>
 
   <main class="container section">
-    <div class="about-grid">
+    <div class="card" style="padding: 40px 32px;">
+      <p style="color: var(--crimson); font-weight: 700; margin-bottom: 8px;">Our Craft</p>
+      <h1 style="font-size: 2.3rem; margin-bottom: 16px;">Crafted With Care, Baked Hot to Order</h1>
+      <p style="color: var(--text-muted); margin-bottom: 24px; max-width: 720px;">
+        At <strong>Domingo's Pizza</strong>, every pie starts with careful dough prep, balanced sauces, and generous toppings baked fresh so every slice arrives crisp and flavorful.
+      </p>
+      <ul style="list-style: disc; padding-left: 22px; margin-bottom: 28px; color: var(--text-main); display: grid; gap: 10px;">
+        <li><strong>48-Hour Cold Fermentation:</strong> Light, airy, digestible crust with crisp blistering.</li>
+        <li><strong>100% Real Dairy Mozzarella:</strong> Rich melt and savory flavor in every bite.</li>
+        <li><strong>Hot Delivery Care:</strong> Insulated thermal bags to keep your pizza piping hot on the way.</li>
+      </ul>
       <div>
-        <span class="badge">Our Craft</span>
-        <h1>Why Only 5 Flavors?</h1>
-        <p>At <strong>Domingo's Pizza</strong>, we believe mastery comes from focus. Instead of an overwhelming menu of mediocre options, we perfected five distinct flavor profiles that satisfy every craving.</p>
-        <ul class="feature-list">
-          <li><strong>48-Hour Cold Fermentation:</strong> Light, airy, digestible crust with crisp blistering.</li>
-          <li><strong>100% Real Dairy Mozzarella:</strong> Never blended with artificial fillers.</li>
-          <li><strong>30-Minute Hot Guarantee:</strong> Insulated thermal delivery bags straight to your door.</li>
-        </ul>
         <a href="products.html" class="btn btn-primary">Taste the Difference</a>
-      </div>
-      <div>
-        <img src="images/four-cheese.jpg" alt="Freshly baked Four Cheese Melt Pizza" class="rounded-img" />
       </div>
     </div>
   </main>
 
   <div id="ai-chatbot"></div>
-
   <script src="js/config.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/products.js"></script>
   <script src="js/chatbot.js"></script>
 </body>
 </html>
