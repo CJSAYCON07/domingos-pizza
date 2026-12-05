@@ -3,28 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Domingo's Pizza | Hand-Tossed Artisan Pizzas Delivered Hot</title>
-  <meta name="description" content="Order freshly baked artisan pizzas from Domingo's Pizza. Choose from 5 signature flavors with fast delivery and secure Xendit checkout." />
-  <meta name="keywords" content="Domingo's Pizza, pizza delivery, pepperoni pizza, four cheese pizza, order pizza online" />
-  <meta property="og:title" content="Domingo's Pizza | Hot & Fresh Online Store" />
-  <meta property="og:description" content="5 signature hand-tossed pizza flavors baked to order." />
-  <meta property="og:type" content="website" />
+  <title>Domingo's Pizza | Artisan Hand-Tossed Pizzas</title>
+  <meta name="description" content="Freshly baked hand-tossed pizzas crafted with rich sauces, generous toppings, and warm hospitality at Domingo's Pizza." />
   <link rel="stylesheet" href="css/style.css" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Restaurant",
-    "name": "Domingo's Pizza",
-    "servesCuisine": "Pizza",
-    "priceRange": "₱₱",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Tagum City",
-      "addressRegion": "Davao del Norte",
-      "addressCountry": "PH"
-    }
-  }
-  </script>
 </head>
 <body>
   <header class="navbar">
@@ -33,89 +14,43 @@
       <nav>
         <ul class="nav-links">
           <li><a href="index.html" class="active">Home</a></li>
-          <li><a href="products.html">Menu (5 Flavors)</a></li>
+          <li><a href="products.html">Menu</a></li>
           <li><a href="about.html">About Us</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </nav>
-      <a href="products.html" class="btn btn-primary">Order Now (<span id="nav-cart-count">0</span>)</a>
+      <a href="products.html" class="btn btn-primary">Order Now</a>
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-text">
-          <span class="badge">🔥 Baked Fresh Daily</span>
-          <h1>Crafted Dough. Melted Perfection. Delivered Fast.</h1>
-          <p>Experience Domingo's 5 iconic signature pizza flavors made with 48-hour cold-fermented dough and rich San Marzano sauce.</p>
-          <div class="hero-actions">
-            <a href="products.html" class="btn btn-primary">Explore 5 Flavors</a>
-            <a href="#reviews" class="btn btn-outline">Customer Reviews</a>
-          </div>
-        </div>
-        <div class="hero-media">
-          <img src="images/pepperoni.jpg" alt="Domingo's Signature Pepperoni Pizza" />
-        </div>
-      </div>
-    </section>
-
+    <!-- Hero Section -->
     <section class="section">
-      <div class="container">
-        <h2 class="section-title">Our 5 Signature Flavors</h2>
-        <p class="section-subtitle">Focused perfection—five masterfully balanced pizzas.</p>
-        <div id="featured-menu" class="product-grid"></div>
+      <div class="container card" style="padding: 48px 36px; text-align: center;">
+        <h1 style="font-size: 2.8rem; margin-bottom: 14px;">Crafted Hot, Baked Fresh for Every Craving</h1>
+        <p style="max-width: 640px; margin: 0 auto 28px; color: var(--text-muted); font-size: 1.05rem;">
+          Enjoy hand-tossed dough, savory house sauces, and melted cheese pulled straight from the oven—ready for delivery or pickup.
+        </p>
+        <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+          <a href="products.html" class="btn btn-primary">Explore Menu</a>
+          <a href="about.html" class="btn btn-outline">Our Story</a>
+        </div>
       </div>
     </section>
 
-    <section id="reviews" class="section bg-light">
+    <!-- Featured Flavors Section -->
+    <section class="section" style="padding-top: 12px;">
       <div class="container">
-        <h2 class="section-title">What Pizza Lovers Say</h2>
-        <div id="reviews-list" class="reviews-grid"></div>
-
-        <div class="review-box">
-          <h3>Leave a Review</h3>
-          <form id="review-form" class="form-grid">
-            <input type="text" id="rev-name" placeholder="Your Name" required />
-            <select id="rev-rating">
-              <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
-              <option value="4">⭐⭐⭐⭐ (4/5)</option>
-              <option value="3">⭐⭐⭐ (3/5)</option>
-            </select>
-            <textarea id="rev-comment" rows="3" placeholder="Tell us about your pizza experience..." required></textarea>
-            <button type="submit" class="btn btn-primary">Post Review</button>
-          </form>
+        <h2 class="section-title">Signature Flavors</h2>
+        <div id="home-featured-products" class="product-grid"></div>
+        <div style="text-align: center; margin-top: 36px;">
+          <a href="products.html" class="btn btn-primary">View Full Menu</a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-grid">
-      <div>
-        <h3>🍕 Domingo's Pizza</h3>
-        <p>Hand-tossed perfection since 2020. Powered by Xendit Secure Payments.</p>
-      </div>
-      <div>
-        <h4>Quick Links</h4>
-        <a href="products.html">Order Menu</a>
-        <a href="about.html">Our Story</a>
-        <a href="contact.html">Store Location</a>
-      </div>
-      <div>
-        <h4>Connect With Us</h4>
-        <div class="social-links">
-          <a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a>
-          <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://tiktok.com" target="_blank" rel="noopener">TikTok</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- AI Virtual Assistant Widget -->
   <div id="ai-chatbot"></div>
-
   <script src="js/config.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/products.js"></script>
